@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceScore showcase</title>
+<meta name="claude:search" content="A portfolio showcase for VoiceScore, a local-first pipeline that turns fiction into multi-voice audiobooks. Play chapter one of Pride and Prejudice with a live voice score whose lanes light up per speaker, and toggle the model's first pass to see its mistakes and review flags. Below are measured results, GPU performance work, an experiment ledger and a short statement of research focus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a personal portfolio piece, exact and confident, shown live on a call
+   IDEA a recording-studio score sheet: each voice is a lane and the chapter runs left to right like tape
+   PICTURE the live voice score of Pride and Prejudice ch. I, playhead moving, first-pass mistakes drawn as ghosts
+   COLOUR night-studio band #0f1216, white page, coral Mrs. Bennet, cobalt Mr. Bennet, slate narrator, highlighter yellow for flags
+   TYPE Hanken Grotesk 800 for headings and UI, Newsreader for the novel's own words
+   LAYOUT nav, title row, full-width score, transport; book page beside first-pass panel; stacks below 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1013);--ink:light-dark(#14171a,#eceff2);--mute:light-dark(#5b636c,#9aa4ae);--rule:light-dark(#e2e5e9,#252a30);--soft:light-dark(#f4f5f7,#161a1f);--nar:light-dark(#59626c,#a7b0ba);--mrs:light-dark(#c9361f,#ff7a63);--mr:light-dark(#1f4fc4,#86a8ff);--flag:#ffcf1f;--bad:light-dark(#b0142f,#ff6b81)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(28px,3.6vw,40px);max-width:24ch}
+p{margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;max-width:62ch;color:var(--mute);margin-top:14px}
+.stage{background:#0f1216;color:#eef0f2;--c-narrator:#9aa4af;--c-mrs_bennet:#ff6b52;--c-mr_bennet:#6f97ff;--c-unknown:#9aa4af;color-scheme:dark}
+.stage .lede{color:#aab3bd}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding-bottom:clamp(24px,4vw,48px)}
+nav b{font-weight:800;font-size:17px;margin-right:auto}
+nav a{text-decoration:none;color:#aab3bd;font-weight:500;padding:8px 0}
+nav a:hover{color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:2px solid #2b3138;padding-top:12px}
+.facts div{font-size:14px;color:#aab3bd;line-height:1.3}
+.facts strong{display:block;font-size:28px;color:#fff;font-weight:800;white-space:nowrap}
+.fig{position:relative;min-height:240px;margin-top:28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+svg text{font:500 14px "Hanken Grotesk",sans-serif;fill:#c9d0d7}
+.lane{fill:#161b21}
+.tk{stroke:#262d35}
+.tt{fill:#7d8792;font-size:13px}
+.blk{opacity:.82}
+.blk.on{opacity:1;stroke:#fff;stroke-width:2}
+.ghost{fill:none;stroke:#ff6b81;stroke-width:1.6;stroke-dasharray:4 3}
+.link{stroke:#ff6b81;stroke-width:1.2;stroke-dasharray:2 3}
+#ph line{stroke:#fff;stroke-width:2}
+#ph circle{fill:#fff}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:16px}
+button{font:600 16px "Hanken Grotesk",sans-serif;min-height:44px;border-radius:999px;cursor:pointer}
+button:focus-visible,.sp:focus-visible,.sq:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+#play{width:56px;height:56px;border:0;background:#fff;color:#0f1216;display:grid;place-items:center}
+#play svg{width:22px;height:22px;fill:currentColor}
+#tm{font-variant-numeric:tabular-nums;color:#aab3bd;white-space:nowrap}
+#fpb{border:2px solid #3a424b;background:transparent;color:#eef0f2;padding:0 18px}
+#fpb[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#14171a}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto;font-size:14px;color:#aab3bd}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.read{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px 48px}
+#book{max-height:560px;overflow-y:auto;position:relative;font:18px/1.7 Newsreader,Georgia,serif;padding-right:12px;border-top:2px solid var(--ink);padding-top:16px}
+#book h3{font:400 italic 22px Newsreader,Georgia,serif;margin-bottom:12px}
+#book p{margin:0 0 14px;max-width:66ch}
+.sp{cursor:pointer;border-radius:3px;transition:background .2s}
+.sp.d[data-s=mrs_bennet]{color:var(--mrs)}
+.sp.d[data-s=mr_bennet]{color:var(--mr)}
+.fp .sp.d{color:var(--ink)}
+.fp .sp.d[data-m=mrs_bennet]{color:var(--mrs)}
+.fp .sp.d[data-m=mr_bennet]{color:var(--mr)}
+.fp .sp.d[data-m=unknown]{color:var(--mute);text-decoration:underline dashed}
+.sp.on{background:color-mix(in srgb,var(--flag) 38%,transparent)}
+.chip{display:none;font:600 13px "Hanken Grotesk",sans-serif;padding:1px 7px;border-radius:999px;margin-left:4px;white-space:nowrap;vertical-align:2px;background:var(--flag);color:#14171a}
+.chip.x{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.fp .chip{display:inline}
+aside{border-top:2px solid var(--ink);padding-top:16px;display:grid;gap:22px;align-content:start}
+.lab{font-size:14px;color:var(--mute)}
+#who{font-size:32px;font-weight:800;line-height:1.1}
+#who.mrs_bennet{color:var(--mrs)}
+#who.mr_bennet{color:var(--mr)}
+#who.narrator{color:var(--nar)}
+#sq{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:10px 0 8px}
+.sq{aspect-ratio:1;border-radius:3px;border:0;padding:0;min-height:0;background:var(--rule);cursor:pointer}
+.sq.ok{background:color-mix(in srgb,var(--ink) 70%,transparent)}
+.sq.okf{background:color-mix(in srgb,var(--ink) 70%,transparent);box-shadow:inset 0 0 0 3px var(--flag)}
+.sq.bad{background:var(--bad);box-shadow:inset 0 0 0 3px var(--flag)}
+.sq.sil{background:var(--bad)}
+.tally{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.tally b{font-variant-numeric:tabular-nums;text-align:right}
+.note{font-size:14px;color:var(--mute)}
+.cast{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.cast code{font:500 14px ui-monospace,Consolas,monospace;color:var(--mute)}
+.alt{background:var(--soft)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:32px}
+.head p{color:var(--mute);max-width:60ch}
+.rail{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative;margin-bottom:28px}
+.rail:before{content:"";position:absolute;left:5%;right:5%;top:11px;height:4px;background:var(--ink);border-radius:2px}
+.rail span{position:relative;text-align:center;font-weight:700;font-size:15px;padding-top:32px}
+.rail span:before{content:"";position:absolute;top:2px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.rail span.hot:before{background:var(--flag)}
+.alt .rail span:before{background:var(--soft)}
+.alt .rail span.hot:before{background:var(--flag)}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.st h3{font-size:19px;margin-bottom:6px}
+.st p{font-size:15.5px;color:var(--mute)}
+.st .n{display:block;color:var(--ink);font-weight:700;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px 56px}
+.stack{display:flex;height:64px;border-radius:6px;overflow:hidden;margin:18px 0 12px}
+.stack div{height:100%}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:14.5px}
+.seg div{border-top:4px solid;padding-top:6px;line-height:1.35}
+.seg b{display:block;font-size:24px;font-weight:800;white-space:nowrap}
+.c1{background:#8b939c;border-color:#8b939c}
+.c2{background:repeating-linear-gradient(135deg,#8b939c 0 6px,var(--flag) 6px 12px);border-color:var(--flag)}
+.c3{background:repeating-linear-gradient(135deg,var(--bad) 0 6px,var(--flag) 6px 12px);border-color:var(--flag)}
+.c4{background:var(--bad);border-color:var(--bad)}
+.rows{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;font-size:15px}
+.row .t{height:22px;background:var(--rule);border-radius:4px;overflow:hidden}
+.row .t div{height:100%;background:var(--ink)}
+.row .t.r div{background:var(--bad)}
+.row b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font-weight:700;margin:26px 0 12px}
+.db{display:grid;gap:30px}
+.dbr h3{font-size:19px;margin-bottom:4px}
+.track{position:relative;height:46px;margin:6px 0 4px;border-bottom:1px solid var(--rule)}
+.track .seg2{position:absolute;top:21px;height:4px;background:var(--ink)}
+.track i{position:absolute;top:13px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:4px solid var(--ink);background:var(--bg)}
+.track i.b{background:var(--ink)}
+.track em{position:absolute;top:-6px;font-style:normal;font-weight:800;font-size:15px;white-space:nowrap;transform:translateX(-50%)}
+.track .roof{position:absolute;top:0;bottom:0;border-left:2px dashed var(--bad)}
+.track .roof em{top:50px;left:0;transform:translateX(-100%);color:var(--bad);font-weight:600;font-size:13px}
+.track.r{margin-bottom:26px}
+.dbr p{font-size:15px;color:var(--mute);max-width:70ch}
+.box{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:20px;display:grid;gap:14px;align-content:start}
+.alt .box{background:var(--bg)}
+.box dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.box dt{font-weight:800;white-space:nowrap;text-align:right}
+.box dd{margin:0;color:var(--mute)}
+.ex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ex div{border:1px solid var(--rule);border-radius:8px;padding:14px;display:grid;gap:4px;align-content:start;background:var(--bg)}
+.ex small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ex strong{font-size:16px;line-height:1.25}
+.ex span{font-size:14px;color:var(--mute);line-height:1.4}
+.ex u{text-decoration:none;font-size:13px;font-weight:700;justify-self:start;padding:1px 8px;border-radius:999px}
+.k{background:var(--ink);color:var(--bg)}
+.ng{border:1.5px solid var(--bad);color:var(--bad)}
+.mx{border:1.5px solid var(--mute);color:var(--mute)}
+.rn{background:var(--flag);color:#14171a}
+.me{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:28px 40px;margin-top:8px}
+.me h3{font-size:20px;margin-bottom:8px}
+.me p{font-size:15.5px;color:var(--mute)}
+.paper{margin-top:36px;border-top:2px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 48px}
+.paper h3{font-size:22px}
+.paper p{color:var(--mute)}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:1100px){.ex{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.top,.read,.two,.head,.me,.paper{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
+@media(max-width:760px){.st{grid-template-columns:minmax(0,1fr)}.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.key{margin-left:0}}
+@media(max-width:600px){.ex{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:200px}#book{max-height:440px;font-size:17px}.row{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 3.8em;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.sp{transition:none}}
+</style>
+</head>
+<body>
+<a href="../index.html" style="display:block;padding:10px max(4vw,16px);background:#04140d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-decoration:none">&larr; Pratheek Sankeshi: all projects</a>
+<section class="band stage" id="listen">
+ <div class="in">
+  <nav><b>Pratheek Sankeshi</b><a href="#listen">Listen</a><a href="#pipeline">Pipeline</a><a href="#results">Results</a><a href="#engineering">Engineering</a><a href="#experiments">Experiments</a><a href="#about">About</a></nav>
+  <div class="top">
+   <div>
+    <h1>VoiceScore</h1>
+    <p class="lede">A local-first pipeline that turns fiction into multi-voice audiobooks. It decides who speaks every line, gives each character a voice that stays theirs, and renders the chapter on one consumer GPU with no per-chapter API cost. Press play: this is chapter one of <i>Pride and Prejudice</i>, made by the pipeline.</p>
+   </div>
+   <div class="facts">
+    <div><strong>5:03</strong>of audio</div>
+    <div><strong>43</strong>lines, 32 of them quotes</div>
+    <div><strong>3</strong>voices, cast automatically</div>
+    <div><strong>3.3%</strong>word error, Whisper check</div>
+   </div>
+  </div>
+  <div class="fig"><svg id="score" role="img" aria-label="Voice score: one lane per speaker, each line drawn at its time in the chapter. Click to jump."></svg></div>
+  <div class="bar">
+   <button id="play" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 24 24"><path id="pi" d="M7 4.5v15l13-7.5z"/></svg></button>
+   <span id="tm">0:00 / 5:03</span>
+   <button id="fpb" aria-pressed="false">Show the model's first pass</button>
+   <span class="key"><span><i style="background:#9aa4af"></i>Narrator</span><span><i style="background:#ff6b52"></i>Mrs. Bennet</span><span><i style="background:#6f97ff"></i>Mr. Bennet</span><span><i style="background:#ffcf1f"></i>Flagged for review</span><span><i style="border:1.6px dashed #ff6b81"></i>First-pass guess</span></span>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="read">
+ <div class="in read">
+  <div id="book" aria-label="Chapter text, highlighted as it plays"></div>
+  <aside>
+   <div><div class="lab">Now speaking</div><div id="who" class="narrator">Narrator</div><div class="note" id="whov">Kokoro voice af_heart</div></div>
+   <div>
+    <div class="lab">The model's first pass on these 32 quotes, in order</div>
+    <div id="sq"></div>
+    <div class="tally"><b>27</b><span>right on the first pass</span><b>5</b><span>wrong, and all 5 flagged for a person</span><b>3</b><span>more flagged that were already right</span><b>0</b><span>wrong with no warning</span></div>
+   </div>
+   <p class="note">Rules and a local 8B model label every quote; lines they aren't sure of go to a reviewer. The audio plays the reviewed script, so the 8 flagged lines are what a person had to check. One chapter is a small sample: across the full benchmark the first pass is right on 81.8% of 1,107 quotes and wrong without a flag on 6.6%.</p>
+   <div class="cast"><span>Narrator</span><code>af_heart</code><span>Mrs. Bennet</span><code>af_bella</code><span>Mr. Bennet</span><code>am_fenrir</code></div>
+   <p class="note">Voices: Kokoro-82M, matched by gender and best quality grade. Rendered on the CPU in 52 s. Text: Jane Austen, 1813 (public domain). Speaker labels for checking: PDNC, CC BY 4.0. First-pass labels: qwen3:8b, 4-bit, taken from the benchmark run of the current default settings.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band alt" id="pipeline">
+ <div class="in">
+  <div class="head"><h2>The text is never rewritten</h2><p>Every stage attaches labels to character offsets in the author's text. The words that reach the speech engine are the author's, unchanged, so any line can be traced, fixed and re-rendered on its own.</p></div>
+  <div class="rail" aria-hidden="true"><span>Ingest</span><span>Split</span><span>Cast list</span><span>Attribute</span><span class="hot">Flag</span><span class="hot">Review</span><span>Voices</span><span>Render</span><span>Check</span></div>
+  <div class="st">
+   <div><h3>Ingest and split</h3><p>Reads TXT, Markdown, HTML and EPUB, then cuts each chapter into narration, dialogue, thought and system spans by offset. No scraper: only text the author has rights to.<span class="n">99.9% of 48,810 hand-labelled quote spans found; 28 of 28 novels pass the verbatim check.</span></p></div>
+   <div><h3>Cast list</h3><p>Every character with their aliases, gender, age and a short voice brief, so "his lady" and "Mrs. Bennet" resolve to one person.</p></div>
+   <div><h3>Attribute</h3><p>Deterministic rules answer quotes with speech tags; a local model (qwen3:8b through Ollama) answers the rest. Nothing leaves the machine.<span class="n">Rules are 97.8% precise on the quotes they answer.</span></p></div>
+   <div><h3>Flag and review</h3><p>Uncertain lines are flagged instead of guessed silently. A browsable script shows each flag with its reason; one command fixes a line.<span class="n">22% of lines flagged catch 64% of the errors.</span></p></div>
+   <div><h3>Voices and render</h3><p>One persistent voice per character. Kokoro-82M for speed, Qwen3-TTS for designed voices. Lines are cached, so a fix re-renders one line, not the chapter. Exports WAV, M4B, stems, subtitles.</p></div>
+   <div><h3>Check</h3><p>Whisper transcribes the audio back and scores word error per line, so a garbled line is caught by the machine before a listener hears it.<span class="n">This chapter: 3.3% over 850 words, no line needing a re-listen.</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="results">
+ <div class="in">
+  <div class="head"><h2>Wrong on 18% of quotes. Silent on 6.6%.</h2><p>The local model's first pass on the PDNC benchmark: 1,107 quotes from 28 novels. Accuracy hides the error that hurts a listener: a wrong voice nobody was warned about. That last segment is the number I work to shrink.</p></div>
+  <div class="stack" role="img" aria-label="1,107 quotes: 789 right and unflagged, 117 right but flagged, 128 wrong and flagged, 73 wrong and unflagged"><div class="c1" style="width:71.27%"></div><div class="c2" style="width:10.57%"></div><div class="c3" style="width:11.56%"></div><div class="c4" style="width:6.59%"></div></div>
+  <div class="seg"><div class="c1" style="background:none"><b>789</b>right, no flag</div><div class="c2" style="background:none"><b>117</b>right, flagged anyway</div><div class="c3" style="background:none"><b>128</b>wrong, caught by a flag</div><div class="c4" style="background:none"><b>73</b>wrong, silent (6.6%)</div></div>
+  <div class="two" style="margin-top:44px">
+   <div>
+    <h3 class="sub">Silent wrong-voice rate, as the work went on</h3>
+    <div class="rows">
+     <div class="row"><span>24 Nov baseline</span><div class="t r"><div style="width:90%"></div></div><b>9.0%</b></div>
+     <div class="row"><span>27 Nov default</span><div class="t r"><div style="width:66%"></div></div><b>6.6%</b></div>
+     <div class="row"><span>9 Dec, flags set to a 4% target</span><div class="t r"><div style="width:46%"></div></div><b>4.6%</b></div>
+    </div>
+    <p class="note" style="margin-top:12px">1,112 PDNC quotes for the first two, 1,107 for the third, which flags 31% of lines instead of 22% and overshoots its target by 0.1 to 0.8 points on unseen novels: a dial, not a guarantee.</p>
+   </div>
+   <div>
+    <h3 class="sub">A newer, larger model was not safer</h3>
+    <div class="rows">
+     <div class="row"><span>qwen3:8b</span><div class="t"><div style="width:79.2%"></div></div><b>79.2%</b></div>
+     <div class="row"><span>qwen3.5:9b</span><div class="t"><div style="width:74.5%"></div></div><b>74.5%</b></div>
+     <div class="row"><span>qwen3.5:4b</span><div class="t"><div style="width:64%"></div></div><b>64.0%</b></div>
+    </div>
+    <div class="rows" style="margin-top:14px">
+     <div class="row"><span>silent, 8b</span><div class="t r"><div style="width:36.8%"></div></div><b>9.2%</b></div>
+     <div class="row"><span>silent, 9b</span><div class="t r"><div style="width:63.2%"></div></div><b>15.8%</b></div>
+     <div class="row"><span>silent, 4b</span><div class="t r"><div style="width:82.4%"></div></div><b>20.6%</b></div>
+    </div>
+    <p class="note" style="margin-top:12px">Accuracy (top three bars) and silent errors (red, scale 0 to 25%) on the same 1,035 PDNC quotes. On a web serial's first chapter the 9B did better (71.4% vs 42.9%, 42 hand-checked quotes), so the default stays and the 9B is retested as more chapters are checked.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="engineering">
+ <div class="in">
+  <div class="head"><h2>Profile first, then remove the bottleneck</h2><p>Everything runs on one RTX 5070 with 12 GB, a machine I also use day to day, so every job is held to an average of 60% of GPU time and memory. Speed came from measuring where the time went, not from bigger hardware.</p></div>
+  <div class="two">
+   <div class="db">
+    <div class="dbr"><h3>Local LLM decode: 3.2x, to 77% of the bandwidth roof</h3>
+     <div class="track r"><div class="seg2" style="left:24.4%;width:52.7%"></div><i style="left:24.4%"></i><i class="b" style="left:77.1%"></i><em style="left:24.4%">29.4 tok/s</em><em style="left:77.1%">93.1 tok/s</em><div class="roof" style="left:100%"><em>roof 120.7</em></div></div>
+     <p>7 of qwen3:8b's 36 blocks were sitting in system RAM and took most of each token. With all 37 layers in VRAM, labelling ran 3.0x faster (451 s to 152 s over 12 chunks) with accuracy unchanged: 80.2% vs 80.6% on 273 quotes.</p></div>
+    <div class="dbr"><h3>Expressive TTS: from slower than real time to 2x faster</h3>
+     <div class="track"><div class="seg2" style="left:22%;width:58%"></div><i style="left:22%"></i><i class="b" style="left:80%"></i><em style="left:22%">0.55x</em><em style="left:80%">2.0x real time</em></div>
+     <p>Profiling Qwen3-TTS showed about 110,000 kernel launches per second of audio with the GPU busy 22% of the time: launch-bound, not compute-bound. CUDA graphs fixed it. Word error rate 2.59% before, 2.46% after (20 lines, 773 words); peak 4.9 GB.</p></div>
+    <div class="dbr"><h3>8-bit weights changed answers, not accuracy</h3>
+     <div class="track"><div class="seg2" style="left:15.6%;width:21.2%"></div><i style="left:15.6%"></i><i class="b" style="left:36.8%"></i><em style="left:15.6%">3.9%</em><em style="left:36.8%">9.2%</em></div>
+     <p>Q8_0 against Q4_K_M on 1,107 quotes: 81.2% vs 81.8%, 2.4x slower, and it changed 9.2% of answers where two identical 4-bit runs differ on only 3.9%. Kept 4-bit. Dots: share of answers changed, rerun noise vs Q8, on a 0 to 25% scale.</p></div>
+   </div>
+   <div class="box">
+    <h3 style="font-size:19px">The machine, measured</h3>
+    <dl><dt>627.5 GB/s</dt><dd>memory read bandwidth</dd><dt>69.0 TFLOPS</dt><dd>fp16 matmul at n = 8,192</dd><dt>12.3 µs</dt><dd>per tiny PyTorch op, the floor for launch-bound models</dd><dt>100x</dt><dd>real time for Kokoro on the GPU (60 lines, 711 s of audio)</dd><dt>60%</dt><dd>average GPU duty cycle and memory cap per job</dd></dl>
+    <p class="note">One job at a time through a resumable queue. Every model answer and every audio line is cached on disk, so any run stops and resumes without losing work.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="experiments">
+ <div class="in">
+  <div class="head"><h2>15 experiments, specs written before running</h2><p>Each one states its question, data, metric and stop rule before it runs; results use novel-level bootstrap intervals, and negatives stay in the log. Five of the fifteen were negative.</p></div>
+  <div class="ex">
+   <div><small>001</small><strong>Trained encoder baseline</strong><span>60.1% vs 74.5% on unseen novels; useful only as a second opinion</span><u class="ng">negative</u></div>
+   <div><small>002</small><strong>Newer model family</strong><span>worse on classics, better on a web serial</span><u class="mx">split by domain</u></div>
+   <div><small>003</small><strong>Learned review flagger</strong><span>at 30% flagged, silent wrong 9.0% to 6.3%</span><u class="k">shipped</u></div>
+   <div><small>004</small><strong>LoRA fine-tune, 1.7B</strong><span>39.0% vs 79.3% on the same 580 quotes</span><u class="ng">negative</u></div>
+   <div><small>005</small><strong>Prompt context</strong><span>79.4% to 81.5%; silent 9.0% to 6.6%</span><u class="k">kept</u></div>
+   <div><small>006</small><strong>Scene context</strong><span>silent wrong rose 9.0% to 10.5%</span><u class="ng">negative</u></div>
+   <div><small>007</small><strong>Zero-call gap fill</strong><span>75.8% to 79.4% with no extra model calls</span><u class="k">kept</u></div>
+   <div><small>008</small><strong>Second ask for skips</strong><span>+0.6 points, more silent errors</span><u class="ng">negative</u></div>
+   <div><small>009</small><strong>GPU roofline and profile</strong><span>found the CPU-resident layers and launch-bound TTS</span><u class="mx">measurement</u></div>
+   <div><small>010</small><strong>Compact answer format</strong><span>decode 40% faster, accuracy 5.6 points lower</span><u class="ng">negative</u></div>
+   <div><small>011</small><strong>Closed-candidate LoRA scorer</strong><span>web serial: 88.2% vs 52.9% (51 checked quotes)</span><u class="k">win</u></div>
+   <div><small>012</small><strong>Risk-targeted flags</strong><span>4.6% silent at a 4% target</span><u class="mx">partly positive</u></div>
+   <div><small>013</small><strong>Q8 vs Q4 weights</strong><span>same accuracy, more flipped answers</span><u class="mx">no win</u></div>
+   <div><small>014</small><strong>CUDA graphs for TTS</strong><span>0.55x to 2.0x real time</span><u class="k">win</u></div>
+   <div><small>015</small><strong>LoRA on 2x the data</strong><span>training at the 60% cap</span><u class="rn">running</u></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="about">
+ <div class="in">
+  <div class="head"><h2>Where this fits in my ML work</h2><p>I measure where LLM pipelines on long-form fiction fail without warning, and I engineer them to run on hardware people own. VoiceScore is where both halves meet: a model's mistake becomes a wrong voice in someone's ear, and the whole system has to fit on one consumer card.</p></div>
+  <div class="me">
+   <div><h3>Silent errors are the metric</h3><p>Accuracy tells you how often a model is right. I care more about how often it is wrong and nobody is told: flags, review budgets and risk targets turn a model's guesses into something a person can trust.</p></div>
+   <div><h3>Profile before optimising</h3><p>A measured roofline, kernel-launch counts and layer placement found a 3x labelling speed-up and a 3.6x TTS speed-up. Quantization was tested for changed answers, not just accuracy.</p></div>
+   <div><h3>Numbers that survive scrutiny</h3><p>Every figure on this page comes from a result file with its sample size. Specs come before runs, intervals are bootstrapped by novel, and negative results are kept and reported.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="in"><span>Pratheek Sankeshi, December 2026</span><span>VoiceScore code and data are private; figures are measured outcomes with their sample sizes.</span></div></footer>
+
+<audio id="au" src="pp-ch1.mp3" preload="metadata"></audio>
+<script type="application/json" id="d">{"duration":302.675,"lines":[{"i":0,"p":0,"k":"n","s":"narrator","a":2.5,"b":10.1,"t":"It is a truth universally acknowledged, that a single man in possession\nof a good fortune, must be in want of a wife."},{"i":1,"p":1,"k":"n","s":"narrator","a":10.65,"b":25.875,"t":"However little known the feelings or views of such a man may be on his\nfirst entering a neighbourhood, this truth is so well fixed in the minds\nof the surrounding families, that he is considered as the rightful\nproperty of some one or other of their daughters."},{"i":2,"p":2,"k":"d","s":"mrs_bennet","a":26.425,"b":28.475,"t":"\"My dear Mr. Bennet,\"","m":"mrs_bennet","f":false,"q":"a"},{"i":3,"p":2,"k":"n","s":"narrator","a":28.775,"b":31.1,"t":"said his lady to him one day,"},{"i":4,"p":2,"k":"d","s":"mrs_bennet","a":31.4,"b":34.85,"t":"\"have you heard that\nNetherfield Park is let at last?\"","m":"mrs_bennet","f":false,"q":"a"},{"i":5,"p":3,"k":"n","s":"narrator","a":35.4,"b":38.325,"t":"Mr. Bennet replied that he had not."},{"i":6,"p":4,"k":"d","s":"mrs_bennet","a":38.875,"b":40.475,"t":"\"But it is,\"","m":"mrs_bennet","f":false,"q":"a"},{"i":7,"p":4,"k":"n","s":"narrator","a":40.775,"b":42.425,"t":"returned she;"},{"i":8,"p":4,"k":"d","s":"mrs_bennet","a":42.725,"b":46.975,"t":"\"for Mrs. Long has just been here, and she\ntold me all about it.\"","m":"mrs_bennet","f":false,"q":"a"},{"i":9,"p":5,"k":"n","s":"narrator","a":47.525,"b":49.925,"t":"Mr. Bennet made no answer."},{"i":10,"p":6,"k":"d","s":"mrs_bennet","a":50.475,"b":53.15,"t":"\"Do not you want to know who has taken it?\"","m":"mrs_bennet","f":false,"q":"a"},{"i":11,"p":6,"k":"n","s":"narrator","a":53.45,"b":55.7,"t":"cried his wife impatiently."},{"i":12,"p":7,"k":"d","s":"mr_bennet","a":56.25,"b":59.85,"t":"\"_You_ want to tell me, and I have no objection to hearing it.\"","m":"mr_bennet","f":false,"q":"i"},{"i":13,"p":8,"k":"n","s":"narrator","a":60.4,"b":62.525,"t":"This was invitation enough."},{"i":14,"p":9,"k":"d","s":"mrs_bennet","a":63.075,"b":86.35,"t":"\"Why, my dear, you must know, Mrs. Long says that Netherfield is taken\nby a young man of large fortune from the north of England; that he came\ndown on Monday in a chaise and four to see the place, and was so much\ndelighted with it that he agreed with Mr. Morris immediately; that he is\nto take possession before Michaelmas, and some of his servants are to be\nin the house by the end of next week.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":15,"p":10,"k":"d","s":"mr_bennet","a":86.9,"b":88.375,"t":"\"What is his name?\"","m":"mr_bennet","f":false,"q":"i"},{"i":16,"p":11,"k":"d","s":"mrs_bennet","a":88.925,"b":90.35,"t":"\"Bingley.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":17,"p":12,"k":"d","s":"mr_bennet","a":90.9,"b":92.825,"t":"\"Is he married or single?\"","m":"mrs_bennet","f":true,"q":"i"},{"i":18,"p":13,"k":"d","s":"mrs_bennet","a":93.375,"b":102.475,"t":"\"Oh! single, my dear, to be sure! A single man of large fortune; four\nor five thousand a year. What a fine thing for our girls!\"","m":"mrs_bennet","f":true,"q":"i"},{"i":19,"p":14,"k":"d","s":"mr_bennet","a":103.025,"b":105.15,"t":"\"How so? how can it affect them?\"","m":"unknown","f":true,"q":"i"},{"i":20,"p":15,"k":"d","s":"mrs_bennet","a":105.7,"b":107.75,"t":"\"My dear Mr. Bennet,\"","m":"mrs_bennet","f":false,"q":"a"},{"i":21,"p":15,"k":"n","s":"narrator","a":108.05,"b":109.825,"t":"replied his wife,"},{"i":22,"p":15,"k":"d","s":"mrs_bennet","a":110.125,"b":115.9,"t":"\"how can you be so tiresome! You\nmust know that I am thinking of his marrying one of them.\"","m":"mrs_bennet","f":false,"q":"a"},{"i":23,"p":16,"k":"d","s":"mr_bennet","a":116.45,"b":118.925,"t":"\"Is that his design in settling here?\"","m":"mr_bennet","f":false,"q":"i"},{"i":24,"p":17,"k":"d","s":"mrs_bennet","a":119.475,"b":129.475,"t":"\"Design! nonsense, how can you talk so! But it is very likely that he\n_may_ fall in love with one of them, and therefore you must visit him as\nsoon as he comes.\"","m":"unknown","f":true,"q":"i"},{"i":25,"p":18,"k":"d","s":"mr_bennet","a":130.025,"b":142.925,"t":"\"I see no occasion for that. You and the girls may go, or you may send\nthem by themselves, which perhaps will be still better, for as you are\nas handsome as any of them, Mr. Bingley might like you the best of the\nparty.\"","m":"mr_bennet","f":false,"q":"i"},{"i":26,"p":19,"k":"d","s":"mrs_bennet","a":143.475,"b":156.775,"t":"\"My dear, you flatter me. I certainly _have_ had my share of beauty, but\nI do not pretend to be any thing extraordinary now. When a woman has\nfive grown up daughters, she ought to give over thinking of her own\nbeauty.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":27,"p":20,"k":"d","s":"mr_bennet","a":157.325,"b":161.575,"t":"\"In such cases, a woman has not often much beauty to think of.\"","m":"mrs_bennet","f":true,"q":"i"},{"i":28,"p":21,"k":"d","s":"mrs_bennet","a":162.125,"b":167.875,"t":"\"But, my dear, you must indeed go and see Mr. Bingley when he comes into\nthe neighbourhood.\"","m":"mrs_bennet","f":true,"q":"i"},{"i":29,"p":22,"k":"d","s":"mr_bennet","a":168.425,"b":171.15,"t":"\"It is more than I engage for, I assure you.\"","m":"mr_bennet","f":false,"q":"i"},{"i":30,"p":23,"k":"d","s":"mrs_bennet","a":171.7,"b":189.725,"t":"\"But consider your daughters. Only think what an establishment it would\nbe for one of them. Sir William and Lady Lucas are determined to go,\nmerely on that account, for in general you know they visit no new\ncomers. Indeed you must go, for it will be impossible for _us_ to visit\nhim, if you do not.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":31,"p":24,"k":"d","s":"mr_bennet","a":190.275,"b":206.425,"t":"\"You are over scrupulous surely. I dare say Mr. Bingley will be very\nglad to see you; and I will send a few lines by you to assure him of my\nhearty consent to his marrying which ever he chuses of the girls; though\nI must throw in a good word for my little Lizzy.\"","m":"mrs_bennet","f":true,"q":"i"},{"i":32,"p":25,"k":"d","s":"mrs_bennet","a":206.975,"b":220.125,"t":"\"I desire you will do no such thing. Lizzy is not a bit better than the\nothers; and I am sure she is not half so handsome as Jane, nor half so\ngood humoured as Lydia. But you are always giving _her_ the\npreference.\"","m":"mrs_bennet","f":true,"q":"i"},{"i":33,"p":26,"k":"d","s":"mr_bennet","a":220.675,"b":223.375,"t":"\"They have none of them much to recommend them,\"","m":"mr_bennet","f":false,"q":"a"},{"i":34,"p":26,"k":"n","s":"narrator","a":223.675,"b":225.275,"t":"replied he;"},{"i":35,"p":26,"k":"d","s":"mr_bennet","a":225.575,"b":232.2,"t":"\"they are\nall silly and ignorant like other girls; but Lizzy has something more of\nquickness than her sisters.\"","m":"mr_bennet","f":false,"q":"a"},{"i":36,"p":27,"k":"d","s":"mrs_bennet","a":232.75,"b":241.65,"t":"\"Mr. Bennet, how can you abuse your own children in such a way? You take\ndelight in vexing me. You have no compassion on my poor nerves.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":37,"p":28,"k":"d","s":"mr_bennet","a":242.2,"b":251.85,"t":"\"You mistake me, my dear. I have a high respect for your nerves. They\nare my old friends. I have heard you mention them with consideration\nthese twenty years at least.\"","m":"mr_bennet","f":false,"q":"i"},{"i":38,"p":29,"k":"d","s":"mrs_bennet","a":252.4,"b":255.225,"t":"\"Ah! you do not know what I suffer.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":39,"p":30,"k":"d","s":"mr_bennet","a":255.775,"b":262.45,"t":"\"But I hope you will get over it, and live to see many young men of four\nthousand a year come into the neighbourhood.\"","m":"mr_bennet","f":false,"q":"i"},{"i":40,"p":31,"k":"d","s":"mrs_bennet","a":263.0,"b":267.925,"t":"\"It will be no use to us, if twenty such should come since you will not\nvisit them.\"","m":"mrs_bennet","f":false,"q":"i"},{"i":41,"p":32,"k":"d","s":"mr_bennet","a":268.475,"b":273.0,"t":"\"Depend upon it, my dear, that when there are twenty, I will visit them\nall.\"","m":"mr_bennet","f":false,"q":"i"},{"i":42,"p":33,"k":"n","s":"narrator","a":273.55,"b":302.675,"t":"Mr. Bennet was so odd a mixture of quick parts, sarcastic humour,\nreserve, and caprice, that the experience of three and twenty years had\nbeen insufficient to make his wife understand his character. _Her_ mind\nwas less difficult to develope. She was a woman of mean understanding,\nlittle information, and uncertain temper. When she was discontented she\nfancied herself nervous. The business of her life was to get her\ndaughters married; its solace was visiting and news."}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('d').textContent);
+const L=D.lines,DUR=D.duration;
+const NAME={narrator:'Narrator',mrs_bennet:'Mrs. Bennet',mr_bennet:'Mr. Bennet',unknown:'no answer'};
+const SHORT={narrator:'Narr.',mrs_bennet:'Mrs B.',mr_bennet:'Mr B.'};
+const VOICE={narrator:'af_heart',mrs_bennet:'af_bella',mr_bennet:'am_fenrir'};
+const LANES=['narrator','mrs_bennet','mr_bennet'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const au=$('#au'),svg=$('#score'),book=$('#book'),play=$('#play'),fpb=$('#fpb');
+const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const txt=t=>esc(t.replace(/\s+/g,' ')).replace(/_([^_]+)_/g,'<em>$1</em>');
+let fp=false,cur=-1,geo=null,raf=0;
+const quotes=L.map((l,i)=>i).filter(i=>L[i].m!==undefined);
+
+const paras=[];
+L.forEach((l,i)=>{(paras[l.p]=paras[l.p]||[]).push(i)});
+book.innerHTML='<h3>Chapter I</h3>'+paras.filter(Boolean).map(p=>'<p>'+p.map(i=>{
+ const l=L[i],q=l.m!==undefined,wrong=q&&l.m!==l.s;
+ let chip='';
+ if(q&&(l.f||wrong))chip=wrong?`<span class="chip${l.f?'':' x'}">${l.f?'flagged':'silent'}: first pass said ${esc(NAME[l.m]||l.m)}</span>`:'<span class="chip">flagged, was right</span>';
+ return `<span class="sp ${l.k}" tabindex="0" data-i="${i}" data-s="${esc(l.s)}"${q?` data-m="${esc(l.m)}"`:''}>${txt(l.t)}</span>${chip}`;
+}).join(' ')+'</p>').join('');
+
+$('#sq').innerHTML=quotes.map(i=>{const l=L[i],w=l.m!==l.s;return `<button class="sq ${w?(l.f?'bad':'sil'):(l.f?'okf':'ok')}" data-i="${i}" aria-label="Quote by ${esc(NAME[l.s])}: ${w?'wrong':'right'}${l.f?', flagged':''}"></button>`}).join('');
+
+const draw=()=>{
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const nar=W<520,ml=nar?54:112,mr=12,mt=24,mb=28,iw=W-ml-mr,lh=(H-mt-mb)/3;
+ const X=t=>ml+t/DUR*iw;geo={X,ml,iw};
+ let s='',g='';
+ LANES.forEach((k,j)=>{const y=mt+j*lh;s+=`<rect class="lane" x="${ml}" y="${y+3}" width="${iw}" height="${lh-6}" rx="4"/><text x="${ml-10}" y="${y+lh/2+5}" text-anchor="end">${nar?SHORT[k]:NAME[k]}</text>`});
+ const step=nar?2:1;
+ for(let m=0;m*60<=DUR;m+=step){const x=X(m*60);s+=`<line class="tk" x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb+4}"/><text class="tt" x="${x}" y="${H-7}" text-anchor="${m?'middle':'start'}">${m}:00</text>`}
+ L.forEach((l,i)=>{const j=LANES.indexOf(l.s),x=X(l.a),w=Math.max(2,X(l.b)-x);s+=`<rect class="blk" data-i="${i}" x="${x}" y="${mt+j*lh+lh*.22}" width="${w}" height="${lh*.56}" rx="2" fill="var(--c-${l.s})"/>`;
+  if(l.m===undefined||(!l.f&&l.m===l.s))return;
+  const xc=x+w/2,yt=mt+j*lh+lh*.22;
+  if(l.m!==l.s&&LANES.includes(l.m)){const jm=LANES.indexOf(l.m),yg=mt+jm*lh+lh*.22;g+=`<line class="link" x1="${xc}" x2="${xc}" y1="${jm<j?yg+lh*.56:yg}" y2="${jm<j?yt:yt+lh*.56}"/><rect class="ghost" x="${x}" y="${yg}" width="${w}" height="${lh*.56}" rx="2"/>`}
+  if(l.f)g+=`<path d="M${xc} ${yt-2}l-6 -9h12z" fill="#ffcf1f"/>`;
+ });
+ svg.innerHTML=s+`<g id="fpg"${fp?'':' style="display:none"'}>${g}</g><g id="ph"><line x1="0" x2="0" y1="${mt-12}" y2="${H-mb}"/><circle cx="0" cy="${mt-12}" r="5"/></g>`;
+ sync(au.currentTime,true);
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+const find=t=>{let lo=0,hi=L.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].a<=t){r=m;lo=m+1}else hi=m-1}return r};
+const mark=i=>{
+ document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+ cur=i;
+ const l=L[i]||{s:'narrator',k:'n'};
+ const who=$('#who');who.textContent=NAME[l.s];who.className=l.s;
+ $('#whov').textContent=`Kokoro voice ${VOICE[l.s]}${i>=0?(l.k==='d'?', dialogue':', narration'):''}`;
+ if(i<0)return;
+ const sp=book.querySelector(`.sp[data-i="${i}"]`),bk=svg.querySelector(`.blk[data-i="${i}"]`);
+ if(bk)bk.classList.add('on');
+ if(sp){sp.classList.add('on');const top=sp.offsetTop-book.offsetTop;if(top<book.scrollTop+20||top>book.scrollTop+book.clientHeight-60)book.scrollTo({top:top-book.clientHeight/3,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+};
+const sync=(t,force)=>{
+ if(geo){const ph=svg.querySelector('#ph');if(ph)ph.setAttribute('transform',`translate(${geo.X(Math.min(t,DUR))},0)`)}
+ $('#tm').textContent=fmt(t)+' / '+fmt(Math.round(DUR));
+ const i=find(t);if(i!==cur||force)mark(i);
+};
+const loop=()=>{sync(au.currentTime);if(!au.paused)raf=requestAnimationFrame(loop)};
+const seek=(t,go)=>{au.currentTime=Math.max(0,Math.min(DUR-.05,t));sync(t);if(go&&au.paused)au.play().catch(()=>{})};
+
+play.addEventListener('click',()=>{au.paused?au.play().catch(()=>{}):au.pause()});
+au.addEventListener('play',()=>{play.setAttribute('aria-pressed','true');play.setAttribute('aria-label','Pause');$('#pi').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');cancelAnimationFrame(raf);loop()});
+au.addEventListener('pause',()=>{play.setAttribute('aria-pressed','false');play.setAttribute('aria-label','Play');$('#pi').setAttribute('d','M7 4.5v15l13-7.5z')});
+au.addEventListener('timeupdate',()=>{if(au.paused)sync(au.currentTime)});
+svg.addEventListener('click',e=>{if(!geo)return;const r=svg.getBoundingClientRect();const x=e.clientX-r.left;if(x<geo.ml)return;seek((x-geo.ml)/geo.iw*DUR,true)});
+const jump=e=>{const el=e.target.closest('[data-i]');if(el)seek(L[+el.dataset.i].a+.01,true)};
+book.addEventListener('click',jump);
+book.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(e)}});
+$('#sq').addEventListener('click',jump);
+fpb.addEventListener('click',()=>{fp=!fp;document.body.classList.toggle('fp',fp);fpb.setAttribute('aria-pressed',String(fp));fpb.textContent=fp?'Showing the first pass':"Show the model's first pass";const g=svg.querySelector('#fpg');if(g)g.style.display=fp?'':'none'});
+mark(-1);
+}
+</script>
+</body>
+</html>

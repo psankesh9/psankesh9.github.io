@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceScore · Pratheek Sankeshi</title>
+<meta name="claude:search" content="A case study page from a personal portfolio: VoiceScore. A local-first pipeline from raw text to a finished multi-voice audiobook, with zero per-chapter API cost. It lists the project at a glance, key results, the problem, what was built, a pull quote and the outcome, with links to the next project.">
+<meta name="description" content="A local-first pipeline from raw text to a finished multi-voice audiobook, with zero per-chapter API cost.">
+<meta name="theme-color" content="#11141f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pratheek Sankeshi">
+<meta property="og:title" content="VoiceScore · Pratheek Sankeshi">
+<meta property="og:description" content="A local-first pipeline from raw text to a finished multi-voice audiobook, with zero per-chapter API cost.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(!document.documentElement.dataset.theme){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){}</script>
+</head>
+<body>
+<aside class="rail" aria-label="Site">
+<a class="wordmark" href="../index.html#top"><span class="wordmark__mark">PS</span><span class="wordmark__name">Pratheek Sankeshi</span></a>
+<nav class="rail__links"><a class="rail__link" href="../index.html#top" data-sec="top"><span class="rail__tick"></span>Home</a><a class="rail__link" href="../index.html#about" data-sec="about"><span class="rail__tick"></span>About</a><a class="rail__link" href="../index.html#work" data-sec="work"><span class="rail__tick"></span>Work</a><a class="rail__link" href="../index.html#papers" data-sec="papers"><span class="rail__tick"></span>Papers</a><a class="rail__link" href="../index.html#experience" data-sec="experience"><span class="rail__tick"></span>Experience</a><a class="rail__link" href="../index.html#contact" data-sec="contact"><span class="rail__tick"></span>Contact</a><a class="rail__link" href="../resume.html" data-sec="resume"><span class="rail__tick"></span>Resume</a></nav>
+<div class="rail__foot"><div class="rail__progress"><i id="prog"></i></div><button class="rail__theme" id="theme" type="button" aria-label="Switch light or dark theme">Light / dark</button></div>
+</aside>
+<header class="mobilebar"><a class="wordmark" href="../index.html#top"><span class="wordmark__mark">PS</span><span class="wordmark__name">Pratheek Sankeshi</span></a>
+<nav class="mobilebar__links"><a href="../index.html#about">About</a><a href="../index.html#work">Work</a><a href="../index.html#papers">Papers</a><a href="../index.html#experience">Experience</a><a href="../index.html#contact">Contact</a><a href="../resume.html">Resume</a></nav></header>
+
+<main class="main" id="main">
+<section class="hero hero--case" id="top" data-sec="top"><div class="shell">
+<a class="back" href="../index.html#work">← All projects</a>
+<p class="label">Case study · Since 2024 · Personal product, solo</p>
+<h1>VoiceScore</h1>
+<p class="lede">A local-first pipeline from raw text to a finished multi-voice audiobook, with zero per-chapter API cost.</p>
+<div class="tags"><span class="tag">Qwen3-8B</span><span class="tag">Kokoro-82M</span><span class="tag">GPU profiling</span><span class="tag">MCP</span></div>
+<div class="ctas"><a class="btn btn--solid" href="../voicescore/index.html">Listen to the demo</a><a class="btn" href="https://github.com/psankesh9/VoiceScore" rel="noopener">2025 prototype code</a></div>
+</div></section>
+
+<section class="section section--tight"><div class="shell">
+<div class="glance">
+<div class="case-art"><svg viewBox="0 0 200 124" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="0" y="16" width="200" height="24" fill="var(--ink)" fill-opacity=".05"/><rect x="6" y="19" width="40" height="18" rx="2" fill="var(--ink2)"/><rect x="72" y="19" width="30" height="18" rx="2" fill="var(--ink2)"/><rect x="134" y="19" width="60" height="18" rx="2" fill="var(--ink2)"/><rect x="0" y="48" width="200" height="24" fill="var(--ink)" fill-opacity=".05"/><rect x="48" y="51" width="20" height="18" rx="2" fill="var(--acc)"/><rect x="106" y="51" width="24" height="18" rx="2" fill="var(--acc)"/><rect x="0" y="80" width="200" height="24" fill="var(--ink)" fill-opacity=".05"/><rect x="30" y="83" width="14" height="18" rx="2" fill="var(--acc2)"/><rect x="178" y="83" width="16" height="18" rx="2" fill="var(--acc2)"/><line x1="98" y1="8" x2="98" y2="116" stroke="var(--hot)" stroke-width="1.5"/></svg></div>
+<div><p class="label">At a glance</p><div class="spec"><div class="spec__row"><span class="label">Role</span><span>Solo: design, models and infrastructure</span></div><div class="spec__row"><span class="label">Timeline</span><span>Sep 2024 – present</span></div><div class="spec__row"><span class="label">Hardware</span><span>One RTX 5070 (12 GB)</span></div><div class="spec__row"><span class="label">Models</span><span>Qwen3-8B for attribution; Kokoro-82M, Qwen3-TTS and VoxCPM2 for speech; faster-whisper for checking</span></div><div class="spec__row"><span class="label">Tests</span><span>171 automated tests</span></div></div></div>
+</div>
+<div class="stats stats--case"><div><b>81.5%</b><span>speaker attribution on 1,112 human-labeled quotes from 28 novels, up from 75.8%</span></div><div><b>3×</b><span>decode speed (29 → 93 tok/s) after profiling the GPU and moving every LLM layer onto it, at equal accuracy</span></div><div><b>73.5%</b><span>of wrong speaker labels caught by a learned flagger that sends 30% of lines to human review</span></div></div>
+</div></section>
+
+<section class="section section--tight"><div class="shell"><div class="reading">
+<p class="label">The problem</p><p class="big">An audiobook with a cast has to know who speaks every line. Cloud APIs charge per chapter, and tools that paraphrase the text change the book. The goal: the author&#x27;s exact words, the right voice on each line, on one consumer GPU.</p>
+<p class="label" style="margin-top:48px">What I built</p><ul class="built"><li>A splitter that cuts the text into verbatim spans, recovering 99.9% of quotes across 28 novels (48,810 quote spans). The text is never rewritten.</li><li>A rule engine that answers 27.6% of quotes at 97.8% precision, with a local Qwen3-8B handling the rest (75.8% → 81.5%; silent errors 9.4% → 6.6%).</li><li>A learned error flagger (logistic regression, cross-validated by novel) that catches 73.5% of wrong labels while flagging 30% of lines.</li><li>GPU profiling (roofline, kernel launches): putting all 37 LLM layers on the GPU tripled decode speed, and Qwen3-TTS turned out launch-bound at about 110k kernel launches per second of audio.</li><li>Narration with Kokoro-82M at 100× real time and a 1.0–1.6% word error rate on a Whisper read-back.</li><li>A resumable GPU job queue with duty-cycle throttling and VRAM and RAM caps, plus an MCP server so an agent can review flagged lines.</li><li>Pre-registered experiments with stop rules; one rejected change cut decode time 40% but lost 5.6 accuracy points.</li></ul>
+<blockquote>The author&#x27;s words go in, and the same words come out, each in the right voice.</blockquote>
+<p class="label">Outcome</p><p class="big">The demo plays chapter one of Pride and Prejudice (public domain) with a live voice score. The production code is private; the 2025 prototype is public.</p>
+<div class="ctas" style="margin-top:28px"><a class="btn btn--solid" href="../voicescore/index.html">Listen to the demo</a><a class="btn" href="https://github.com/psankesh9/VoiceScore" rel="noopener">2025 prototype code</a></div>
+</div></div></section>
+
+<section class="section section--tight"><div class="shell">
+<div class="pn">
+<a href="av-validation-gap.html"><span class="label">Previous project</span><b>AV Validation Gap</b></a>
+<a href="litmt.html"><span class="label">Next project</span><b>litMT</b></a>
+</div>
+</div></section>
+<footer class="footer"><div class="shell">
+<span>Pratheek Sankeshi · Berkeley, CA</span><span>Static site, no tracking · <a href="https://github.com/psankesh9" rel="noopener">GitHub</a> · <a href="https://linkedin.com/in/pratheek-sankeshi" rel="noopener">LinkedIn</a></span>
+</div></footer>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

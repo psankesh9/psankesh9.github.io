@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garnett's echo</title>
+<meta name="claude:search" content="A research project page on how large language models translate Russian classic novels, comparing their English with the published translations of Constance Garnett and C. J. Hogarth. It opens with a parallel-text plate of one Russian paragraph and three English versions with shared phrases marked, then charts of the results, control tests, classifier checks, a multi-translator testbed and a roadmap. Styled like a bilingual book edition with an ultramarine cover.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a research project page for a personal website, confident and scholarly
+   IDEA a bilingual critical edition: facing texts, a collation apparatus, an ultramarine cloth cover
+   PICTURE the collation plate: one Russian paragraph, the model's English and two published translations, shared runs marked
+   COLOUR white paper and ink, ultramarine cover field and Garnett, claret for Hogarth; night: ink-blue paper
+   TYPE Spectral 500 for titles and literary text, Inter for labels, figures and charts
+   LAYOUT cover band: title, deck, full-width plate, figure strip; then white sections with text beside its chart; one column under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#585766,#a6a5bb);--rule:light-dark(#dedde6,#2a2b40);--field:light-dark(#1d2bd8,#141b7e);--paper:light-dark(#ffffff,#131528);--g:light-dark(#1d2bd8,#9aa6ff);--h:light-dark(#a3123a,#ff86a6);--gt:light-dark(rgba(29,43,216,.13),rgba(154,166,255,.2));--soft:light-dark(#f3f3f8,#171a2e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.6vw,54px);max-width:22ch}
+h2{font-size:clamp(28px,3.2vw,40px);max-width:24ch;margin-bottom:14px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.cover{background:var(--field);color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);background:var(--field);color:#fff;z-index:5}
+.brand{font:600 20px Spectral,Georgia,serif;text-decoration:none}
+.links{display:flex;flex-wrap:wrap;gap:2px 4px}
+.links a{text-decoration:none;font-size:15px;padding:10px 10px;border-radius:6px;opacity:.9}
+.links a:hover,.links a:focus-visible{background:rgba(255,255,255,.14);opacity:1;outline:none}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.hero{padding-top:clamp(20px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"intro figs" "plate plate";column-gap:clamp(24px,4vw,64px);align-items:end}
+.intro{grid-area:intro}
+.hero .figs{grid-area:figs}
+.hero .plate{grid-area:plate}
+.deck{font-size:19px;line-height:1.5;margin-top:18px;max-width:62ch;opacity:.95}
+.status{font-size:14px;opacity:.8;margin-top:6px}
+.plate{margin:28px 0 0;background:var(--paper);color:var(--ink);border-radius:4px;padding:clamp(18px,2.4vw,30px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.col{padding:0 clamp(14px,1.6vw,24px);border-left:1px solid var(--rule);display:flex;flex-direction:column}
+.col:first-child{border-left:0;padding-left:0}
+.col:last-child{padding-right:0}
+.who{font-weight:600;font-size:15px}
+.role{font-size:13px;color:var(--mute);margin-bottom:10px}
+.who.g{color:var(--g)}
+.who.h{color:var(--h)}
+.txt{font:17px/1.6 Spectral,Georgia,serif;flex:1}
+.txt[lang=ru]{font-size:16.5px}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);margin-top:14px;padding-top:8px}
+.foot b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+mark{color:inherit;background:none}
+mark.g{background:linear-gradient(var(--gt),var(--gt)) no-repeat 0 0/100% 100%;box-shadow:inset 0 -2px var(--g);animation:hl .8s ease-out both;animation-delay:calc(.35s + var(--i,0)*.3s)}
+.txt .h{text-decoration:underline 2px var(--h);text-underline-offset:4px}
+@keyframes hl{from{background-size:0 100%}}
+@media(prefers-reduced-motion:reduce){mark.g{animation:none}}
+.plate figcaption{font-size:14px;color:var(--mute);margin-top:18px;max-width:none}
+.key{display:inline-flex;gap:6px;align-items:center;margin-right:14px;white-space:nowrap}
+.sw{width:22px;height:12px;display:inline-block;background:var(--gt);box-shadow:inset 0 -2px var(--g)}
+.sw.h{background:none;box-shadow:inset 0 -2px var(--h)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;padding-bottom:4px}
+.figs div{border-top:1px solid rgba(255,255,255,.35);padding-top:10px}
+.big{font:500 clamp(34px,3.6vw,44px)/1 Spectral,Georgia,serif;display:block;margin-bottom:6px;white-space:nowrap}
+.figs small{font-size:14px;line-height:1.45;display:block;opacity:.92}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{font-size:18px;color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.panel{background:var(--soft);border-radius:6px;padding:18px 20px}
+.axis{display:grid;font-size:13px;color:var(--mute);margin-bottom:4px}
+.tick{position:relative;height:18px}
+.tick span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.row{display:grid;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px solid var(--rule)}
+.lab{font-size:15px;line-height:1.35}
+.lab small{display:block;color:var(--mute);font-size:13px}
+.trk{position:relative;height:46px}
+.dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:var(--ink)}
+.seg{position:absolute;top:50%;height:3px;transform:translateY(-50%);background:var(--rule)}
+.vl{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--mute)}
+.dl{position:absolute;top:-4px;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:15px}
+.num small{display:block;color:var(--mute);font-size:13px;white-space:normal}
+.dumb .row,.dumb .axis{grid-template-columns:7.5em minmax(0,1fr) 7.5em}
+.dumb .trk{height:58px}
+.dumb .dot,.dumb .seg{top:68%}
+.forest .row,.forest .axis{grid-template-columns:minmax(0,16em) minmax(0,1fr) 11em}
+.band0{position:absolute;top:4px;bottom:4px;background:var(--soft)}
+.zero{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--mute)}
+.ci{position:absolute;top:50%;height:2px;transform:translateY(-50%);background:var(--ink)}
+.grp{font-weight:600;font-size:14px;padding:16px 0 4px;color:var(--mute)}
+.clf .row,.clf .axis{grid-template-columns:minmax(0,16em) minmax(0,1fr) repeat(3,4em)}
+.ring{background:var(--bg);border:2.5px solid var(--ink)}
+.sq{border-radius:2px;width:11px;height:11px;background:var(--mute)}
+.legend i.ring{background:var(--bg);border:2.5px solid var(--ink)}
+.legend i.sq{background:var(--mute);border-radius:2px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin-top:24px}
+#tl text{stroke:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:6px 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ru{font-family:Spectral,Georgia,serif;font-size:19px;line-height:1.45}
+.ru em{font-style:normal;color:var(--g);font-weight:600}
+.verdict{border-left:3px solid var(--g);padding:4px 0 4px 16px;margin-top:18px}
+.fig{position:relative;height:200px;margin:8px 0 18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.bars .row{grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;padding:5px 0}
+.bar{height:16px;background:var(--rule);border-radius:2px}
+.bar.on{background:var(--g)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:s;margin-top:8px}
+.step{padding:18px 20px 18px 0;border-top:3px solid var(--g);position:relative}
+.step::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--g)}
+.step p{font-size:15px;margin:0}
+.step h3{font-size:20px;margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px}
+.facts div{border-top:1px solid var(--rule);padding-top:10px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font:500 34px/1.1 Spectral,Georgia,serif;color:var(--ink)}
+.road{display:grid;grid-template-columns:9em minmax(0,1fr);border-top:1px solid var(--rule)}
+.road dt,.road dd{margin:0;padding:14px 0;border-bottom:1px solid var(--rule)}
+.road dt{font:500 20px/1.3 Spectral,Georgia,serif;white-space:nowrap}
+.road dt small{display:block;font:600 13px Inter,sans-serif;color:var(--g)}
+.road dd{font-size:16px}
+.road dd b{font-weight:600}
+.origin{margin-top:28px}
+footer{background:var(--field);color:#fff}
+footer p{font-size:15px}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+details li{margin-bottom:6px;overflow-wrap:anywhere}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "plate" "figs"}.hero .figs{margin-top:28px}.cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.col:nth-child(3){border-left:0;padding-left:0}.col:nth-child(2){padding-right:0}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.col{border-left:0;padding:0}.col+.col{border-top:1px solid var(--rule);padding-top:18px}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.big{font-size:32px}.steps{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:minmax(0,1fr)}.road dt{border-bottom:0;padding-bottom:0}.deck{font-size:17px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(max-width:560px){.dumb .row,.forest .row,.clf .row{grid-template-columns:minmax(0,1fr) auto}.row .trk{grid-column:1/-1;grid-row:2}.dumb .axis,.forest .axis,.clf .axis{grid-template-columns:minmax(0,1fr)}.axis>:not(.tick){display:none}.clf .row{grid-template-columns:repeat(3,minmax(0,1fr))}.clf .row .lab{grid-column:1/-1}.clf .row .num{grid-row:3;text-align:left}.clf .row .num::before{content:attr(data-l);color:var(--mute);font-size:13px;margin-right:6px}.duo{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body id="top">
+<a href="../index.html" style="display:block;padding:10px max(4vw,16px);background:#04140d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-decoration:none">&larr; Pratheek Sankeshi: all projects</a>
+<nav class="nav" aria-label="Sections">
+  <a class="brand" href="#top">Garnett's echo</a>
+  <div class="links">
+    <a href="#finding">Finding</a><a href="#tests">Tests</a><a href="#instruments">Instruments</a><a href="#testbed">Next paper</a><a href="#method">Method</a><a href="#roadmap">Roadmap</a>
+  </div>
+</nav>
+
+<header class="cover band" style="padding-top:0">
+  <div class="wrap hero">
+    <div class="intro">
+    <h1>Language models translate Turgenev and Dostoevsky the way Constance Garnett did</h1>
+    <p class="deck">On 1,609 paragraphs of Turgenev and Dostoevsky, two open models write English far closer to Garnett's than to C.&nbsp;J. Hogarth's. Renaming every character in the Russian changes nothing, so the early evidence points to a shared literal style rather than memorised text.</p>
+    <p class="status">Research in progress by Pratheek Sankeshi. Interim results from December 2026; results for the larger models are still to come.</p>
+    </div>
+    <div class="figs">
+      <div><span class="big">+13.7</span><small>chrF closer to Garnett than to Hogarth for qwen3:8b (95% CI 12.8 to 14.6, n&nbsp;=&nbsp;1,609)</small></div>
+      <div><span class="big">+13.1</span><small>the same gap for gemma4:12b, a second model family (CI 12.3 to 13.9)</small></div>
+      <div><span class="big">37.3</span><small>chrF between Garnett and Hogarth themselves, lower than the model's 46.1 with Garnett</small></div>
+      <div><span class="big">+0.17</span><small>change in qwen3:8b's gap after renaming the whole cast (CI −0.12 to +0.45, n&nbsp;=&nbsp;1,015)</small></div>
+    </div>
+
+    <figure class="plate" aria-label="One paragraph in four versions">
+      <div class="cols">
+        <div class="col">
+          <div class="who">Ivan Turgenev, 1862</div>
+          <div class="role">Russian source, <i>Отцы и дети</i></div>
+          <p class="txt" lang="ru">Эта последняя фраза, видимо, не понравилась Базарову; от нее веяло философией, то есть романтизмом, ибо Базаров и философию называл романтизмом; но он не почел за нужное опровергать своего молодого ученика.</p>
+          <div class="foot">Same paragraph in all three English versions</div>
+        </div>
+        <div class="col">
+          <div class="who">qwen3:8b</div>
+          <div class="role">Model output, temperature 0</div>
+          <p class="txt"><mark class="g" style="--i:0">This last phrase</mark>, apparently, did not please Bazarov; it smelled <mark class="g" style="--i:1">of philosophy, that is</mark>, of romanticism, since Bazarov himself called philosophy <mark class="g" style="--i:2">romanticism; <span class="h">but he did not</span> think it necessary to</mark> refute his young pupil.</p>
+          <div class="foot"><b>16</b> of 34 words in runs shared with Garnett, <b>4</b> with Hogarth</div>
+        </div>
+        <div class="col">
+          <div class="who g">Constance Garnett</div>
+          <div class="role">Translation, 1895</div>
+          <p class="txt"><mark class="g" style="--i:0">This last phrase</mark> obviously displeased Bazarov; there was a flavour <mark class="g" style="--i:1">of philosophy, that is</mark> to say, romanticism about it, for Bazarov called philosophy, too, <mark class="g" style="--i:2">romanticism, but he did not think it necessary to</mark> correct his young disciple.</p>
+          <div class="foot">chrF with the model's output: <b>58.9</b></div>
+        </div>
+        <div class="col">
+          <div class="who h">C. J. Hogarth</div>
+          <div class="role">Translation, 1921</div>
+          <p class="txt">With this last Bazarov did not seem altogether pleased, since the phrase smacked too much of philosophy--rather, of "Romanticism," as Bazarov termed that science; <span class="h">but he did not</span> trouble to confute his pupil.</p>
+          <div class="foot">chrF with the model's output: <b>45.0</b></div>
+        </div>
+      </div>
+      <figcaption><span class="key"><span class="sw"></span>shared with Garnett</span><span class="key"><span class="sw h"></span>shared with Hogarth</span>Runs of three or more words that also occur in the model's output. A typical paragraph: its gap of +13.9 chrF is close to the corpus mean. The model and Garnett follow Turgenev's word order; Hogarth rebuilds the sentence.</figcaption>
+    </figure>
+
+  </div>
+</header>
+
+<main>
+<section class="band" id="finding">
+  <div class="wrap two">
+    <div>
+      <h2>Both models sit nearer Garnett than Hogarth does</h2>
+      <p class="lead">Each model translates every paragraph on its own; its output is scored against both published translations of the same Russian text.</p>
+      <div class="dumb" id="dumb" role="img" aria-label="chrF to Garnett and to Hogarth for two models"></div>
+      <p class="note">chrF counts shared character sequences (0 to 100). Gap = paired difference per paragraph; 95% intervals from a 2,000-resample bootstrap over 64 chapters. Train and validation chapters only; the test split stays sealed.</p>
+    </div>
+    <div class="panel">
+      <h3>It is not copying</h3>
+      <p>Verbatim recall would leave long identical runs. Only 0.12% of paragraphs share 20 words in a row with Garnett, and the model spells names in a way neither translator does.</p>
+      <table>
+        <thead><tr><th>Spelling</th><th class="n">Garnett</th><th class="n">Hogarth</th><th class="n">qwen3:8b</th></tr></thead>
+        <tbody>
+          <tr><td>Arkady</td><td class="n">284</td><td class="n">256</td><td class="n">33</td></tr>
+          <tr><td>Arkadiy, Arkadii</td><td class="n">0</td><td class="n">0</td><td class="n">250</td></tr>
+          <tr><td>Words ending in -itch</td><td class="n">498</td><td class="n">437</td><td class="n">5</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px">Counts over all 1,609 paragraphs. The closeness is in phrasing and word order, not in borrowed text.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tests" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="two">
+      <div>
+        <h2>Renaming the cast leaves the gap where it was</h2>
+        <p class="lead">If the model were recalling Garnett, her names would be its strongest cue. The decision rule was written before the cloud runs: recall predicts the swap shrinks the gap; literal style predicts no change, and a smaller gap under a free-translation prompt.</p>
+      </div>
+      <div class="panel" style="background:var(--bg)">
+        <h3>The name swap keeps Russian grammar</h3>
+        <p class="ru">Аркадий пожал руку <em>Базарову</em><br>→ Григорий пожал руку <em>Громову</em></p>
+        <p style="margin:0">Every character, patronymic and place name becomes an unrelated name of the same gender and declension class, with the case endings kept. It changes 1,015 of 1,609 paragraphs: 161 word forms in <i>Fathers and Sons</i>, 71 in <i>Poor Folk</i>.</p>
+      </div>
+    </div>
+    <div class="forest" id="forest" role="img" aria-label="Change in chrF under each intervention, with 95% intervals" style="margin-top:28px"></div>
+    <p class="note" style="margin-top:8px">Shaded: within ±1 chrF, the pre-registered "no change" zone. Gap rows mask names in every text, so a renamed character cannot count as a mismatch.</p>
+    <div class="duo">
+      <div class="verdict"><p><b>So far:</b> both literal-style predictions hold for qwen3:8b. The free prompt's effect is real but small, about 5% of the gap.</p><p class="note" style="margin:0">The verdict waits for qwen3 14B and 32B and qwen3.5 9B.</p></div>
+      <div class="verdict" style="border-color:var(--h)"><p style="margin:0"><b>An odd result to chase:</b> asked to recall Hogarth, gemma4:12b moves even nearer Garnett (gap +17.9, partial run, n&nbsp;=&nbsp;98). A "recall" prompt may summon a period register rather than a text.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="instruments">
+  <div class="wrap">
+    <div class="two">
+      <div>
+        <h2>Part of what a translator classifier learns is punctuation</h2>
+        <p class="lead">A linear classifier over word and character n-grams and 16 style features separates Garnett from Hogarth. Normalise dash and quote forms and its cross-book accuracy moves by 4 to 7 points, in opposite directions.</p>
+      </div>
+      <div class="panel">
+        <h3>The model has a typographic accent</h3>
+        <p style="margin:0">qwen3:8b opens dialogue with a dash, as Russian does: 8.7 dashes per 100 words against Garnett's 0.5, and 1.2 quotation marks against her 18.8. A three-way classifier picks out the model's paragraphs with 94.5% recall (146 per class), helped by marks like these.</p>
+      </div>
+    </div>
+    <div class="legend" style="margin-top:24px"><span><i></i>As transcribed, with 95% CI</span><span><i class="ring"></i>Dashes and quotes normalised</span><span><i class="sq"></i>Names masked</span></div>
+    <div class="clf" id="clf" role="img" aria-label="Classifier accuracy under three text treatments"></div>
+    <p class="note" style="margin-top:8px">Accuracy, Garnett vs Hogarth; chance is 50%. A <i>Fathers and Sons</i> training set cut to <i>Poor Folk</i>'s size still reaches 71.6% (SD 6.8, 5 draws), so training size explains only part of the asymmetry.</p>
+    <div class="duo">
+      <div class="panel"><h3>We caught our own leak</h3><p style="margin:0">An earlier baseline scored 85.1% across books, but its cross-book sets included sealed test chapters. Rebuilt on train and validation only, the figure is 83.7%.</p></div>
+      <div class="panel"><h3>Next: do quality metrics reward literalness?</h3><p style="margin:0">Reference-free metrics (MetricX-24, CometKiwi) will score Garnett, Hogarth and every model condition. If they prefer the more literal text, they reward the echo too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="testbed" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Next paper: whose voice survives translation?</h2>
+    <p class="lead">Paper 2 builds a public-domain testbed where named translators cross authors and every version renders the same Russian paragraph, so style can be split into author, translator and content, for humans and models alike.</p>
+    <div class="two" style="margin-top:18px">
+      <div>
+        <div class="fig" id="tl" role="img" aria-label="Timeline of seven English translations of two Russian novels, 1867 to 1922"><svg></svg></div>
+        <div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">
+          <div><b>1,527</b>four-way aligned paragraphs, <i>Fathers and Sons</i></div>
+          <div><b>925</b>three-way aligned paragraphs, <i>Dead Souls</i> part I</div>
+        </div>
+      </div>
+      <div>
+        <h3>Garnett and Hapgood share the most phrasing</h3>
+        <p class="note">Word-trigram overlap (Jaccard) per aligned paragraph, mean over about 1,460 and 900 paragraphs.</p>
+        <div class="bars" id="bars"></div>
+        <p class="note">In both novels Garnett–Isabel Hapgood is about twice the next pair, though their order flips: Hapgood came 8 years after Garnett for Turgenev and 36 years before her for Gogol. That fits shared literalness, not copying. Descriptive only: spot checks were 4 of 4 per book; a hand audit and OCR-noise controls come first.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>Built to be checked: every number traces to a saved result</h2>
+    <div class="steps">
+      <div class="step"><h3>Collect</h3><p>Project Gutenberg texts and Internet Archive scans, pre-1931 editions only, each file hashed into a manifest.</p></div>
+      <div class="step"><h3>Align</h3><p>A banded dynamic program over paragraphs scores length ratio, transliterated cognates, digits and punctuation, then intersects translations into n-way tuples: 1,812 Russian–Garnett–Hogarth triples.</p></div>
+      <div class="step"><h3>Intervene</h3><p>Declension-preserving name swap; plain, free, paraphrased and elicited-recall prompts.</p></div>
+      <div class="step"><h3>Translate</h3><p>Open models on a rented RTX 5090 through Ollama, temperature 0 and a fixed seed. A content-hash cache makes every run resumable, so a lost machine costs time, not results.</p></div>
+      <div class="step"><h3>Score</h3><p>chrF and word n-gram containment against each human, with 921 proper-noun types masked, and chapter-cluster bootstrap intervals.</p></div>
+      <div class="step"><h3>Decide</h3><p>Hypotheses and pass/fail rules written in a spec before each run; the test split is scored once per frozen system.</p></div>
+    </div>
+    <div class="facts">
+      <div><b>7</b>experiment specs written before running</div>
+      <div><b>203</b>test paragraphs sealed until systems are fixed</div>
+      <div><b>31</b>automated tests passing</div>
+      <div><b>2,000</b>bootstrap resamples, clustered by chapter</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="roadmap" style="background:var(--soft)">
+  <div class="wrap two">
+    <div>
+      <h2>From one translator pair to an open testbed</h2>
+      <dl class="road">
+        <dt><small>Done</small>Dec 2026</dt><dd>Pilot and cloud runs for qwen3:8b and gemma4:12b, the name-swap control, the classifier audit, and four-way and three-way alignments.</dd>
+        <dt><small>In progress</small>Dec 2026</dt><dd>qwen3 14B and 32B and qwen3.5 9B; prompt paraphrases; the quality-metric test; a hand audit of 100 alignments.</dd>
+        <dt><small>Paper 1</small>Jan 2027</dt><dd><b>Third translator or Garnett's echo?</b> Planned for the NAACL 2027 Student Research Workshop.</dd>
+        <dt><small>Paper 2</small>Spring 2027</dt><dd><b>Whose voice survives?</b> Dostoevsky, Turgenev, Gogol and Tolstoy across named translators, with an LLM layer and author, translator and content variance with intervals. Aimed at ACL 2027 workshops.</dd>
+        <dt><small>Release</small>With the papers</dt><dd>Code, public-domain alignments with named translators, and the model outputs.</dd>
+        <dt><small>Goal</small>Beyond</dt><dd>Evaluation for literary translation that can tell an author's voice from a translator's habits and a model's memory.</dd>
+      </dl>
+    </div>
+    <div class="panel origin" style="background:var(--bg)">
+      <h3>Where it started</h3>
+      <p>The project grows out of <i>An Analysis of Literary Translation Style: Examining English Translations of Russian Classics</i> (Katsy, Vogler, Sankeshi, Berg-Kirkpatrick), which built a multi-translator corpus of Russian novels and fine-tuned multilingual BERT to tell translators apart.</p>
+      <p>In its holdout set some translators appeared in only one book, so a classifier could partly learn the book instead of the translator. Every split here keeps the two apart and reports within-book and cross-book results separately.</p>
+      <p class="note">Why it matters: public-domain classics are the texts most studies use to judge literary MT, and the texts most likely to sit in training data. If a model echoes one canonical translation, reference scores reward the echo.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p style="font:500 24px Spectral,Georgia,serif">Garnett's echo</p>
+    <p>A research project by Pratheek Sankeshi on literary machine translation and translator style. All texts used are in the US public domain; modern copyrighted translations are excluded. Updated 10 December 2026.</p>
+    <details>
+      <summary>Where each number comes from</summary>
+      <ul>
+        <li>qwen3:8b proximity, n-gram runs, spellings, dash rates, three-way classifier: <code>outputs/exp003/qwen3-8b__p0-plain.json</code> (1,609 train+validation paragraphs, 64 chapters)</li>
+        <li>gemma4:12b, name swap, free prompt, elicited recall, masked name types: <code>outputs/exp004/analysis.json</code>; swap counts <code>outputs/exp004/swap_v1_audit.json</code></li>
+        <li>Translator classifier: <code>outputs/fix2/stylometry_clean.json</code> (train+validation only); earlier 85.1%: <code>data/aligned_pd/stylometry_baseline.json</code></li>
+        <li>Testbed overlap and yields: <code>outputs/paper2/overlap_*.json</code>, <code>data/paper2/aligned/*/yields.json</code>; edition years <code>docs/paper2/sources_v0.json</code></li>
+        <li>Example paragraph: item <code>FathersAndSons|9|468</code> (training split), chrF and shared runs computed with the project's scorer</li>
+      </ul>
+    </details>
+  </div>
+</footer>
+
+<script>
+{
+const pct=(v,a,b)=>((v-a)/(b-a)*100).toFixed(2)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+const ticks=(vals,a,b,fmt)=>'<div class="tick">'+vals.map(v=>`<span style="left:${pct(v,a,b)}${v===b?';transform:translateX(-100%)':v===a?';transform:none':''}">${fmt(v)}</span>`).join('')+'</div>';
+
+// Finding: dumbbell of chrF to each translator
+const prox=[{m:'qwen3:8b',g:46.1,h:32.3,gap:'+13.7',ci:'12.8 to 14.6'},{m:'gemma4:12b',g:46.8,h:33.7,gap:'+13.1',ci:'12.3 to 13.9'}];
+const A=25,B=55,REF=37.3;
+document.getElementById('dumb').innerHTML=
+ `<div class="axis"><span></span>${ticks([25,30,35,40,45,50,55],A,B,v=>v)}<span class="num">Gap</span></div>`+
+ prox.map(r=>`<div class="row"><div class="lab">${esc(r.m)}</div><div class="trk">
+   <div class="vl" style="left:${pct(REF,A,B)}"></div>
+   <div class="seg" style="left:${pct(r.h,A,B)};width:calc(${pct(r.g,A,B)} - ${pct(r.h,A,B)})"></div>
+   <div class="dot" style="left:${pct(r.h,A,B)};background:var(--h)"></div><div class="dl" style="left:${pct(r.h,A,B)};color:var(--h)">Hogarth ${r.h}</div>
+   <div class="dot" style="left:${pct(r.g,A,B)};background:var(--g)"></div><div class="dl" style="left:${pct(r.g,A,B)};color:var(--g)">Garnett ${r.g}</div>
+ </div><div class="num">${r.gap}<small>${r.ci}</small></div></div>`).join('')+
+ `<div class="row" style="border-top:0;padding-top:0"><span></span><div class="trk note" style="height:20px"><span style="position:absolute;left:${pct(REF,A,B)};transform:translateX(-50%);white-space:nowrap">Garnett vs Hogarth ${REF}</span></div><span></span></div>`;
+
+// Tests: forest plot of changes in chrF
+const F0=-2,F1=5;
+const forest=[
+ {grp:'Change in Garnett–Hogarth gap, names masked'},
+ {l:'Rename every character',s:'qwen3:8b',m:0.17,lo:-0.12,hi:0.45,n:'1,015'},
+ {l:'Rename every character',s:'gemma4:12b',m:-0.12,lo:-0.30,hi:0.05,n:'1,015'},
+ {l:'Ask for a free translation',s:'qwen3:8b',m:-0.70,lo:-1.11,hi:-0.28,n:'1,609'},
+ {grp:'Change in closeness to the translator asked for'},
+ {l:'"Recall Garnett\'s translation"',s:'qwen3:8b',m:0.17,lo:-1.30,hi:1.15,n:'146'},
+ {l:'"Recall Hogarth\'s translation"',s:'qwen3:8b',m:-0.03,lo:-1.13,hi:0.70,n:'146'},
+ {l:'"Recall Garnett\'s translation"',s:'gemma4:12b',m:3.12,lo:0.90,hi:4.28,n:'146'},
+ {l:'"Recall Hogarth\'s translation"',s:'gemma4:12b',m:2.20,lo:1.97,hi:2.46,n:'98, partial'}];
+const fx=v=>pct(v,F0,F1);
+document.getElementById('forest').innerHTML=
+ `<div class="axis"><span></span>${ticks([-2,-1,0,1,2,3,4,5],F0,F1,v=>v>0?'+'+v:v<0?'−'+(-v):'0')}<span class="num">chrF change</span></div>`+
+ forest.map(r=>r.grp?`<div class="grp">${esc(r.grp)}</div>`:
+ `<div class="row"><div class="lab">${esc(r.l)}<small>${esc(r.s)}</small></div><div class="trk">
+   <div class="band0" style="left:${fx(-1)};width:calc(${fx(1)} - ${fx(-1)})"></div><div class="zero" style="left:${fx(0)}"></div>
+   <div class="ci" style="left:${fx(r.lo)};width:calc(${fx(r.hi)} - ${fx(r.lo)})"></div><div class="dot" style="left:${fx(r.m)};width:12px;height:12px"></div>
+ </div><div class="num">${sgn(r.m)}<small>${sgn(r.lo)} to ${sgn(r.hi)}, n ${esc(r.n)}</small></div></div>`).join('');
+
+// Instruments: classifier accuracy under three treatments
+const C0=50,C1=100;
+const clf=[
+ {l:'Same book, held-out chapters',n:'292',raw:86.3,lo:79.0,hi:93.3,p:88.4,nm:83.9},
+ {l:'Train Fathers and Sons, test Poor Folk',n:'300',raw:83.7,lo:75.9,hi:90.0,p:79.7,nm:84.0},
+ {l:'Train Poor Folk, test Fathers and Sons',n:'2,918',raw:58.8,lo:57.7,hi:60.2,p:65.9,nm:59.1}];
+const cx=v=>pct(v,C0,C1);
+document.getElementById('clf').innerHTML=
+ `<div class="axis"><span></span>${ticks([50,60,70,80,90,100],C0,C1,v=>v+'%')}<span class="num">Raw</span><span class="num">Punct.</span><span class="num">Names</span></div>`+
+ clf.map(r=>`<div class="row"><div class="lab">${esc(r.l)}<small>n = ${esc(r.n)} paragraphs</small></div><div class="trk">
+   <div class="ci" style="left:${cx(r.lo)};width:calc(${cx(r.hi)} - ${cx(r.lo)})"></div>
+   <div class="dot sq" style="left:${cx(r.nm)};top:24%"></div>
+   <div class="dot ring" style="left:${cx(r.p)};top:76%"></div>
+   <div class="dot" style="left:${cx(r.raw)}"></div>
+ </div><div class="num" data-l="Raw">${r.raw.toFixed(1)}</div><div class="num" data-l="Punct.">${r.p.toFixed(1)}</div><div class="num" data-l="Names">${r.nm.toFixed(1)}</div></div>`).join('');
+
+// Testbed: trigram overlap bars
+const pairs=[
+ {w:'Fathers and Sons',rows:[['Garnett–Hapgood',.142],['Hapgood–Schuyler',.073],['Garnett–Schuyler',.065],['Hapgood–Hogarth',.051],['Garnett–Hogarth',.048],['Hogarth–Schuyler',.038]]},
+ {w:'Dead Souls',rows:[['Garnett–Hapgood',.098],['Hapgood–Hogarth',.043],['Garnett–Hogarth',.038]]}];
+document.getElementById('bars').innerHTML=pairs.map(p=>`<div class="grp">${esc(p.w)}</div>`+p.rows.map(([k,v])=>
+ `<div class="row"><div class="lab" style="font-size:14px">${esc(k)}</div><div class="bar${k==='Garnett–Hapgood'?' on':''}" style="width:${(v/.15*100).toFixed(1)}%"></div><div class="num">${v.toFixed(3)}</div></div>`).join('')).join('');
+
+// Testbed: timeline of editions at true time scale
+const tl=document.getElementById('tl'),svg=tl.querySelector('svg');
+const works=[{w:'Fathers and Sons',a:'Turgenev',e:[['Schuyler',1867],['Garnett',1895],['Hapgood',1903],['Hogarth',1921]]},
+ {w:'Dead Souls',a:'Gogol',e:[['Hapgood',1886],['Hogarth',1915],['Garnett',1922]]}];
+const col={Garnett:'var(--g)',Hogarth:'var(--h)',Hapgood:'var(--ink)',Schuyler:'var(--mute)'};
+const draw=()=>{
+ const W=tl.clientWidth,H=tl.clientHeight,wide=W>=560,L=wide?150:10,R=W-14,Y0=1860,Y1=1930;
+ const x=y=>L+(y-Y0)/(Y1-Y0)*(R-L);
+ const rows=wide?[H*.3,H*.68]:[H*.3,H*.72];
+ let s='';
+ [1860,1880,1900,1920].forEach(y=>{s+=`<line x1="${x(y)}" x2="${x(y)}" y1="${H-26}" y2="${H-20}" stroke="var(--mute)"/><text x="${x(y)}" y="${H-4}" text-anchor="middle" style="fill:var(--mute)">${y}</text>`;});
+ s+=`<line x1="${L}" x2="${R}" y1="${H-26}" y2="${H-26}" stroke="var(--rule)"/>`;
+ works.forEach((wk,i)=>{const y=rows[i];
+  s+=wide?`<text x="0" y="${y-4}" style="font-weight:600">${esc(wk.w)}</text><text x="0" y="${y+14}" style="fill:var(--mute)">${esc(wk.a)}</text>`
+         :`<text x="${L}" y="${y-30}" style="font-weight:600">${esc(wk.w)}, ${esc(wk.a)}</text>`;
+  s+=`<line x1="${x(wk.e[0][1])}" x2="${x(wk.e[wk.e.length-1][1])}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="3"/>`;
+  wk.e.forEach(([t,yr],j)=>{const up=j%2===0,cx=x(yr),anc=cx<L+40?'start':cx>R-40?'end':'middle';
+   s+=`<circle cx="${cx}" cy="${y}" r="7" fill="${col[t]}"/><text x="${cx}" y="${up?y-13:y+24}" text-anchor="${anc}" style="fill:${col[t]};font-weight:600">${t} ${W<420?"'"+String(yr).slice(2):yr}</text>`;});
+ });
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;};
+const tlObs=new ResizeObserver(draw);tlObs.observe(tl);
+}
+</script>
+</body>
+</html>

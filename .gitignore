@@ -1,0 +1,6 @@
+# Downloaded reference code (jnhuang02/superhero-hub, no license): kept locally, never published
+_reference/
+__pycache__/
+*.pyc
+HANDOFF.md
+_build/private_projects.py

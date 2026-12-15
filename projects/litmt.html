@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>litMT · Pratheek Sankeshi</title>
+<meta name="claude:search" content="A case study page from a personal portfolio: litMT. A Russian–English literary translation dataset and an ongoing study of translation style. It lists the project at a glance, key results, the problem, what was built, a pull quote and the outcome, with links to the next project.">
+<meta name="description" content="A Russian–English literary translation dataset and an ongoing study of translation style.">
+<meta name="theme-color" content="#11141f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pratheek Sankeshi">
+<meta property="og:title" content="litMT · Pratheek Sankeshi">
+<meta property="og:description" content="A Russian–English literary translation dataset and an ongoing study of translation style.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(!document.documentElement.dataset.theme){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){}</script>
+</head>
+<body>
+<aside class="rail" aria-label="Site">
+<a class="wordmark" href="../index.html#top"><span class="wordmark__mark">PS</span><span class="wordmark__name">Pratheek Sankeshi</span></a>
+<nav class="rail__links"><a class="rail__link" href="../index.html#top" data-sec="top"><span class="rail__tick"></span>Home</a><a class="rail__link" href="../index.html#about" data-sec="about"><span class="rail__tick"></span>About</a><a class="rail__link" href="../index.html#work" data-sec="work"><span class="rail__tick"></span>Work</a><a class="rail__link" href="../index.html#papers" data-sec="papers"><span class="rail__tick"></span>Papers</a><a class="rail__link" href="../index.html#experience" data-sec="experience"><span class="rail__tick"></span>Experience</a><a class="rail__link" href="../index.html#contact" data-sec="contact"><span class="rail__tick"></span>Contact</a><a class="rail__link" href="../resume.html" data-sec="resume"><span class="rail__tick"></span>Resume</a></nav>
+<div class="rail__foot"><div class="rail__progress"><i id="prog"></i></div><button class="rail__theme" id="theme" type="button" aria-label="Switch light or dark theme">Light / dark</button></div>
+</aside>
+<header class="mobilebar"><a class="wordmark" href="../index.html#top"><span class="wordmark__mark">PS</span><span class="wordmark__name">Pratheek Sankeshi</span></a>
+<nav class="mobilebar__links"><a href="../index.html#about">About</a><a href="../index.html#work">Work</a><a href="../index.html#papers">Papers</a><a href="../index.html#experience">Experience</a><a href="../index.html#contact">Contact</a><a href="../resume.html">Resume</a></nav></header>
+
+<main class="main" id="main">
+<section class="hero hero--case" id="top" data-sec="top"><div class="shell">
+<a class="back" href="../index.html#work">← All projects</a>
+<p class="label">Case study · Since 2023 · Research, in development</p>
+<h1>litMT</h1>
+<p class="lede">A Russian–English literary translation dataset and an ongoing study of translation style.</p>
+<div class="tags"><span class="tag">Multilingual BERT</span><span class="tag">Alignment</span><span class="tag">Stylometry</span><span class="tag">In development</span></div>
+<div class="ctas"><a class="btn btn--solid" href="../litmt/index.html">Read the interim study</a></div>
+</div></section>
+
+<section class="section section--tight"><div class="shell">
+<div class="glance">
+<div class="case-art"><svg viewBox="0 0 200 124" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="12" y="14.0" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="17.6" width="48" height="2" fill="var(--ink2)"/><rect x="12" y="21.2" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="24.8" width="48" height="2" fill="var(--ink2)"/><path d="M76 17 C100 17,100 19,124 19" fill="none" stroke="var(--acc)" stroke-width="1.4"/><rect x="12" y="32.0" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="35.6" width="48" height="2" fill="var(--ink2)"/><rect x="12" y="39.2" width="60" height="2" fill="var(--ink2)"/><path d="M76 35 C100 35,100 39,124 39" fill="none" stroke="var(--acc)" stroke-width="1.4"/><rect x="12" y="48.0" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="51.6" width="48" height="2" fill="var(--ink2)"/><rect x="12" y="55.2" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="58.8" width="48" height="2" fill="var(--ink2)"/><rect x="12" y="62.4" width="60" height="2" fill="var(--ink2)"/><path d="M76 51 C100 51,100 59,124 59" fill="none" stroke="var(--acc)" stroke-width="1.4"/><rect x="12" y="70.0" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="73.6" width="48" height="2" fill="var(--ink2)"/><rect x="12" y="77.2" width="60" height="2" fill="var(--ink2)"/><path d="M76 73 C100 73,100 75,124 75" fill="none" stroke="var(--acc)" stroke-width="1.4"/><rect x="12" y="88.0" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="91.6" width="48" height="2" fill="var(--ink2)"/><rect x="12" y="95.2" width="60" height="2" fill="var(--ink2)"/><rect x="12" y="98.8" width="48" height="2" fill="var(--ink2)"/><path d="M76 91 C100 91,100 95,124 95" fill="none" stroke="var(--acc)" stroke-width="1.4"/><rect x="128" y="16.0" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="19.6" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="23.2" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="26.8" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="36.0" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="39.6" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="43.2" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="46.8" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="56.0" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="59.6" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="63.2" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="72.0" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="75.6" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="79.2" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="82.8" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="92.0" width="60" height="2" fill="var(--ink2)"/><rect x="128" y="95.6" width="50" height="2" fill="var(--ink2)"/><rect x="128" y="99.2" width="60" height="2" fill="var(--ink2)"/></svg></div>
+<div><p class="label">At a glance</p><div class="spec"><div class="spec__row"><span class="label">Status</span><span>In development; interim results only</span></div><div class="spec__row"><span class="label">Origin</span><span>BergLab, UC San Diego (2023–24), continued in 2026</span></div><div class="spec__row"><span class="label">Data</span><span>9 Russian classics, each with 2–4 English translations by 5 translators</span></div><div class="spec__row"><span class="label">Methods</span><span>Paragraph alignment (MT pivot + Needleman–Wunsch), translator attribution, stylometry</span></div></div></div>
+</div>
+<div class="stats stats--case"><div><b>63.5%</b><span>best of 59 saved runs for 5-way translator attribution on unseen books, against 20% chance</span></div><div><b>1,812</b><span>Russian–Garnett–Hogarth paragraph triples re-aligned, covering at least 96% of the source</span></div><div><b>86.3%</b><span>chapter-disjoint stylometry baseline (TF-IDF + LinearSVC) for telling the translators apart</span></div></div>
+</div></section>
+
+<section class="section section--tight"><div class="shell"><div class="reading">
+<p class="label">The problem</p><p class="big">English readers meet Russian novels through translators, and Constance Garnett translated many of the classics. When an LLM translates the same passage, does it echo Garnett from memory, or simply translate as literally as she did?</p>
+<p class="label" style="margin-top:48px">What I built</p><ul class="built"><li>A dataset of 9 Russian classics, each with 2–4 English translations by 5 translators, aligned paragraph by paragraph.</li><li>Multilingual BERT fine-tuned for translator attribution on unseen books.</li><li>An audit of the 2023–24 pipeline that fixed its evaluation: permuted confusion-matrix labels, a book–translator confound in the holdout, and a string-check bug.</li><li>A controlled test of the Garnett echo: name-swapped inputs, prompt variants and bootstrap intervals over 1,609 paragraphs, run on rented cloud GPUs.</li></ul>
+<blockquote>Before testing a new idea, the old evaluation had to be fixed.</blockquote>
+<p class="label">Outcome</p><p class="big">In development. The interim study page shows the current results, and the numbers will change.</p>
+<div class="ctas" style="margin-top:28px"><a class="btn btn--solid" href="../litmt/index.html">Read the interim study</a></div>
+</div></div></section>
+
+<section class="section section--tight"><div class="shell">
+<div class="pn">
+<a href="voicescore.html"><span class="label">Previous project</span><b>VoiceScore</b></a>
+<a href="autoresumesubmit.html"><span class="label">Next project</span><b>Job-application copilot</b></a>
+</div>
+</div></section>
+<footer class="footer"><div class="shell">
+<span>Pratheek Sankeshi · Berkeley, CA</span><span>Static site, no tracking · <a href="https://github.com/psankesh9" rel="noopener">GitHub</a> · <a href="https://linkedin.com/in/pratheek-sankeshi" rel="noopener">LinkedIn</a></span>
+</div></footer>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>
